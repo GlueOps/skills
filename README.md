@@ -29,6 +29,7 @@ skills/
 |-------|-------------|
 | [release-please](skills/release-please/SKILL.md) | Setting up release-please on a GlueOps repo, **or** reconciling an existing one to the convention (App-token auth, `.yaml`, plain tags, full changelog) — one repo or fleet-wide. |
 | [consolidate-dependency-updates](skills/consolidate-dependency-updates/SKILL.md) | Collapsing a repo's open Renovate/Dependabot PRs (any ecosystem) into one validated, release-triggering PR. |
+| [app-chart-release](skills/app-chart-release/SKILL.md) | Rolling out a GlueOps app chart version to captains, one at a time: preflight, Slack draft, PR, validation, cleanup. |
 
 ## Install & use
 
