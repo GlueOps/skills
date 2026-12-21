@@ -118,12 +118,15 @@ Bring a drifted setup to *The convention*. On a branch (`ci/reconcile-release-pl
 2. **Patch the drift** (each item from *The convention*):
    - rename `release-please.yml` → `.yaml` (`git mv`);
    - insert the `create-github-app-token` step and set `token: ${{ steps.app-token.outputs.token }}`
-     (add the `token:` line if absent) — match `templates/release-please.yaml`;
+     (add the `token:` line if absent), with the scoped `permission-*` inputs and `permissions: {}` —
+     match `templates/release-please.yaml`;
    - add `include-component-in-tag: false`, `changelog-sections`, and (0.x) `bump-minor-pre-major`
      to the config (copy values from `templates/release-please-config.json`; keep the repo's own
      `package-name`, and make sure `release-type` matches the repo — e.g. switch a Helm chart from
      `simple` to `helm` so the version lands in `Chart.yaml`); ensure the manifest exists, seeded
-     to the last version;
+     to the last version. Adding or changing `package-name` moves the release PR to a new branch
+     (`release-please--branches--main--components--<name>`): merge or close any open release PR first,
+     or the old one is left behind;
    - if it has no image-on-tag build, add one (copy `templates/container_image.yaml`).
 3. **Tag-format migration — only if switching `<name>-vX.Y.Z` → plain `vX.Y.Z`.** Create an anchor
    tag in the new format at the latest release commit, so release-please finds the baseline instead
@@ -152,7 +155,9 @@ Both work because the App-token tag push triggers workflows:
    ensure it triggers on `push: tags: ['v*']`.)
 2. **Inline job** in `release-please.yaml` — a second job with `needs: release-please` and
    `if: needs.release-please.outputs.release_created == 'true'` that builds/pushes (tagged with
-   `needs.release-please.outputs.tag_name` + `latest`). Self-contained.
+   `needs.release-please.outputs.tag_name` + `latest`). Self-contained. Give that job its own
+   `permissions: { contents: read, packages: write }`: the template's `permissions: {}` leaves it
+   no `GITHUB_TOKEN` scopes to push to GHCR.
 
 ## Verify
 
