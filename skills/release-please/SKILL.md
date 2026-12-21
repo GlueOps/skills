@@ -25,7 +25,9 @@ releases also publish container images.
 
 1. **Workflow file:** `.github/workflows/release-please.yaml` — `.yaml`, not `.yml`.
 2. **Auth: the `public-release-please` GitHub App**, via `actions/create-github-app-token`.
-   Not `GITHUB_TOKEN`, not a PAT (see Why).
+   Not `GITHUB_TOKEN`, not a PAT (see Why). Scope the token to `permission-contents: write` and
+   `permission-pull-requests: write` (the App's whole install; asking for more, e.g. issues, fails the
+   token step with a 422), and give the job's own `GITHUB_TOKEN` `permissions: {}`.
 3. **Secrets** (org-level, already created): `RELEASE_PLEASE_APP_ID`, `RELEASE_PLEASE_APP_PRIVATE_KEY`.
 4. **Manifest mode:** `release-please-config.json` + `.release-please-manifest.json` at repo root.
 5. **Plain tags:** `"include-component-in-tag": false` → `vX.Y.Z` (no `reponame-` prefix).
