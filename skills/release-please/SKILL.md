@@ -25,7 +25,9 @@ releases also publish container images.
 
 1. **Workflow file:** `.github/workflows/release-please.yaml` — `.yaml`, not `.yml`.
 2. **Auth: the `public-release-please` GitHub App**, via `actions/create-github-app-token`.
-   Not `GITHUB_TOKEN`, not a PAT (see Why).
+   Not `GITHUB_TOKEN`, not a PAT (see Why). Scope the token to `permission-contents: write` and
+   `permission-pull-requests: write` (the App's whole install; asking for more, e.g. issues, fails the
+   token step with a 422), and give the job's own `GITHUB_TOKEN` `permissions: {}`.
 3. **Secrets** (org-level, already created): `RELEASE_PLEASE_APP_ID`, `RELEASE_PLEASE_APP_PRIVATE_KEY`.
 4. **Manifest mode:** `release-please-config.json` + `.release-please-manifest.json` at repo root.
 5. **Plain tags:** `"include-component-in-tag": false` → `vX.Y.Z` (no `reponame-` prefix).
@@ -116,12 +118,15 @@ Bring a drifted setup to *The convention*. On a branch (`ci/reconcile-release-pl
 2. **Patch the drift** (each item from *The convention*):
    - rename `release-please.yml` → `.yaml` (`git mv`);
    - insert the `create-github-app-token` step and set `token: ${{ steps.app-token.outputs.token }}`
-     (add the `token:` line if absent) — match `templates/release-please.yaml`;
+     (add the `token:` line if absent), with the scoped `permission-*` inputs and `permissions: {}` —
+     match `templates/release-please.yaml`;
    - add `include-component-in-tag: false`, `changelog-sections`, and (0.x) `bump-minor-pre-major`
      to the config (copy values from `templates/release-please-config.json`; keep the repo's own
      `package-name`, and make sure `release-type` matches the repo — e.g. switch a Helm chart from
      `simple` to `helm` so the version lands in `Chart.yaml`); ensure the manifest exists, seeded
-     to the last version;
+     to the last version. Adding or changing `package-name` moves the release PR to a new branch
+     (`release-please--branches--main--components--<name>`): merge or close any open release PR first,
+     or the old one is left behind;
    - if it has no image-on-tag build, add one (copy `templates/container_image.yaml`).
 3. **Tag-format migration — only if switching `<name>-vX.Y.Z` → plain `vX.Y.Z`.** Create an anchor
    tag in the new format at the latest release commit, so release-please finds the baseline instead
@@ -150,7 +155,9 @@ Both work because the App-token tag push triggers workflows:
    ensure it triggers on `push: tags: ['v*']`.)
 2. **Inline job** in `release-please.yaml` — a second job with `needs: release-please` and
    `if: needs.release-please.outputs.release_created == 'true'` that builds/pushes (tagged with
-   `needs.release-please.outputs.tag_name` + `latest`). Self-contained.
+   `needs.release-please.outputs.tag_name` + `latest`). Self-contained. Give that job its own
+   `permissions: { contents: read, packages: write }`: the template's `permissions: {}` leaves it
+   no `GITHUB_TOKEN` scopes to push to GHCR.
 
 ## Verify
 
